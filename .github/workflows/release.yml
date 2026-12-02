@@ -49,13 +49,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           exists() { gh release view "$1" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; }
+          # the newest release so far: a new one must come after it (install.sh and the image's
+          # "latest" follow the newest, and people compare the numbers)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' |
+                   grep -E '^[0-9]{2}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$' | sort -V | tail -n 1)
+          newer() { [[ -z $latest || ( $1 != "$latest" && $(printf '%s\n' "$1" "$latest" | sort -V | tail -n 1) == "$1" ) ]]; }
           v="$INPUT_VERSION"
           if [[ -z $v ]]; then
-            v=$(date +%y.%m.%d); n=0
-            while [[ $PUBLISH == Publish* ]] && exists "$v"; do n=$((n + 1)); v="$(date +%y.%m.%d).$n"; done
+            # today's date, or the newest release's if that's later (it can be: the date is New
+            # York's, and a release may have been numbered on a later day elsewhere)
+            d=$(date +%y.%m.%d)
+            [[ -n $latest ]] && ! newer "$d" && d=$(cut -d. -f1-3 <<<"$latest")
+            v=$d; n=0
+            while [[ $PUBLISH == Publish* ]] && { exists "$v" || ! newer "$v"; }; do n=$((n + 1)); v="$d.$n"; done
           fi
           if ! [[ $v =~ ^[0-9]{2}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]]; then
             echo "::error::Version must look like 26.11.27, got '$v'"; exit 1
+          fi
+          if [[ $PUBLISH == Publish* ]] && ! newer "$v"; then
+            echo "::error::$v isn't newer than the latest release, $latest. Enter a later version (or leave it empty)."; exit 1
           fi
           if [[ $PUBLISH == Publish* ]] && exists "$v"; then
             echo "::error::A release called $v already exists. Delete it first, or enter a different version."; exit 1
