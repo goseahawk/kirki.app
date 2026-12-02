@@ -40,12 +40,20 @@ Desktop and branding changes belong in kirki; bring them here by moving `webtop/
 ## How it runs
 
     docker run -d --name kirki --restart unless-stopped --shm-size=1gb \
+      --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
       -e PUID=1000 -e PGID=1000 -e TZ=<the Mac's> -e TITLE=kirki \
       -p 127.0.0.1:3010:3000 -v kirki-home:/config ghcr.io/goseahawk/kirki:latest
 
 - **Port 3000** is webtop's plain-HTTP port. Browsers treat `http://localhost` as a secure context,
   which Selkies needs (WebCodecs), so there's no self-signed certificate warning as with port 3001.
 - **127.0.0.1 only**: the page has no password, and its terminal has passwordless sudo.
+- **Flatpak**: Flathub is added per account (`--user`) when the desktop starts
+  (`/etc/xdg/plasma-workspace/env/kirk-flatpak.sh`, from a copy of flathub.flatpakrepo in the image), so
+  apps install into `/config` and survive updates. Flatpak's sandbox (bubblewrap) makes user namespaces
+  and mounts /proc, which Docker's defaults forbid, so the container runs with
+  `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined`
+  (the owner agreed: it weakens isolation towards Docker Desktop's Linux VM, not macOS). The CI test
+  also lifts Ubuntu's `kernel.apparmor_restrict_unprivileged_userns`; Docker Desktop has no such rule.
 - **`/config`** is the account's home (user `abc`), in the named volume `kirki-home`: updates replace the
   container and keep it.
 - Docker Desktop runs Linux in a VM of its own with no GPU, so Plasma is drawn by the CPU (llvmpipe, up

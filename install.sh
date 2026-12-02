@@ -118,8 +118,13 @@ run_kirki() {
     fi
     # Only this Mac can reach it (127.0.0.1): kirki's page has no password, and its terminal can
     # become root in the container. --shm-size: Chromium-based apps and the desktop need it.
+    # --security-opt: Flatpak apps run in a sandbox of their own (bubblewrap), which needs to make
+    # namespaces and mount /proc, which Docker's defaults forbid. (This loosens the container's walls
+    # towards Docker Desktop's own Linux VM, not towards macOS.)
     docker run -d --name "$NAME" --restart unless-stopped \
         --shm-size=1gb \
+        --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
+        --security-opt systempaths=unconfined \
         -e PUID=1000 -e PGID=1000 -e TZ="$(mac_timezone)" -e TITLE=kirki \
         -p "127.0.0.1:$PORT:3000" \
         -v "$VOLUME:/config" \

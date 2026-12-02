@@ -94,6 +94,9 @@ jobs:
 
       - name: Test it
         run: |
+          # Ubuntu stops programs making user namespaces unless AppArmor allows them; Flatpak's
+          # sandbox needs them (Docker Desktop's VM on a Mac has no such rule)
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           pip install -q --break-system-packages playwright pillow && python3 -m playwright install --with-deps chromium >/dev/null \
             || echo "(no browser for the screenshot)"
           webtop/test-image.sh kirki:test test-results

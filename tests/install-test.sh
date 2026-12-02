@@ -65,6 +65,7 @@ check "grep -q 'docker pull ghcr.io/goseahawk/kirki:latest' '$T/log'" "the image
 check "grep -q -- '-p 127.0.0.1:3010:3000' '$T/log'" "only this Mac can reach it, on port 3010"
 check "grep -q -- '-v kirki-home:/config' '$T/log'" "your files are kept in a volume"
 check "grep -q -- '--restart unless-stopped' '$T/log'" "it starts again with Docker Desktop"
+check "grep -q -- '--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined' '$T/log'" "Flatpak's sandbox is allowed"
 check "grep -q 'TZ=Europe/Berlin' '$T/log'" "kirki gets the Mac's time zone"
 check "grep -q 'open http://localhost:3010' '$T/log'" "the browser opens kirki"
 

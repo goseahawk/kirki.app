@@ -37,6 +37,9 @@ When it's done, kirki opens in your web browser.
 - **After restarting your Mac,** kirki is there again as soon as Docker Desktop is running. To have it
   start on its own, turn on "Start Docker Desktop when you sign in" in Docker Desktop's settings.
 
+- **More apps:** open **Discover** and install them from Flathub. Flatpak apps are kept when kirki
+  updates; programs installed with pacman are not (an update replaces kirki's system).
+
 Only this Mac can open kirki: other computers on your network can't reach it.
 
 ## If kirki feels slow

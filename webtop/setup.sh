@@ -19,6 +19,7 @@ PKGS=(
   systemsettings kinfocenter kscreen plasma-pa kde-gtk-config breeze breeze-gtk
   ark gwenview okular spectacle kdialog
   firefox noto-fonts noto-fonts-emoji fastfetch fontconfig
+  flatpak
 )
 # spectacle's text recognition wants a language: English, rather than pacman's first choice
 PKGS=(tesseract-data-eng "${PKGS[@]}")
@@ -36,6 +37,7 @@ for p in "${PKGS[@]}"; do
   pacman -S --noconfirm --needed --ignore "$HELD" "$p" || MISSING+=("$p")
 done
 ((${#MISSING[@]} == 0)) || echo "WARNING: left out (they need a newer Qt than webtop's): ${MISSING[*]}"
+command -v flatpak >/dev/null || { echo "ERROR: Flatpak didn't install."; exit 1; }
 after=$(held_versions)
 if [[ $before != "$after" ]]; then
   echo "ERROR: installing kirki's apps changed packages webtop's desktop depends on:"
@@ -74,6 +76,12 @@ INSTALL_MODE=webtop
 INSTALL_ENGINE=container
 SOURCE=release $VERSION
 EOF2
+# Flathub, for each account's own Flatpak apps (etc/xdg/plasma-workspace/env/kirk-flatpak.sh adds it
+# when the desktop starts; from this copy, so it works even before the network is up)
+install -d /usr/share/kirkus
+curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o /usr/share/kirkus/flathub.flatpakrepo
+grep -q '^\[Flatpak Repo\]' /usr/share/kirkus/flathub.flatpakrepo
+
 # Animations at twice the speed: half as many frames for the CPU to draw (System Settings >
 # General Behavior > Animation speed changes it per account)
 kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key AnimationDurationFactor 0.5

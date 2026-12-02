@@ -21,7 +21,9 @@ as_abc() { docker exec -u abc "$NAME" "$@"; }
 
 docker rm -f "$NAME" >/dev/null 2>&1
 log "Starting $IMAGE"
+# as install.sh runs it (the --security-opt are for Flatpak's sandbox)
 docker run -d --name "$NAME" --shm-size=1gb -e PUID=1000 -e PGID=1000 -e TZ=Europe/Berlin \
+  --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
   -p "127.0.0.1:$PORT:3000" "$IMAGE" >/dev/null || { echo "The container didn't start."; exit 1; }
 
 log "Waiting for Plasma (up to 5 minutes)"
@@ -44,6 +46,18 @@ theme=$(as_abc kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPacka
 log "Global Theme default: $theme"
 [[ $theme == org.kirkus.splash ]] || fail "the default Global Theme is '$theme', not kirki's (org.kirkus.splash)"
 in_kirki test -x /usr/local/bin/kirk-set-theme || fail "kirki's theme script is missing"
+# Flatpak: installed, Flathub added for the account when the desktop started, and its sandbox works
+in_kirki flatpak --version || fail "Flatpak isn't installed"
+if [[ $up == yes ]]; then
+  sleep 5
+  as_abc flatpak remotes --user --columns=name 2>/dev/null | grep -qx flathub ||
+    fail "Flathub wasn't added for the account"
+fi
+if as_abc bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev true 2>"$OUT/bwrap.err"; then
+  log "Flatpak's sandbox (bubblewrap) works"
+else
+  fail "Flatpak's sandbox (bubblewrap) can't start: $(head -c 300 "$OUT/bwrap.err")"
+fi
 anim=$(as_abc kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 2>/dev/null)
 [[ $anim == 0.5 ]] || fail "animations aren't at kirki's faster speed (AnimationDurationFactor=$anim)"
 docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$NAME" | grep -q '^SELKIES_USE_CSS_SCALING=true$' ||

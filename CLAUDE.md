@@ -34,7 +34,9 @@ tab, with Terminal commands that run it on a Mac with Docker Desktop. How it wor
 - **Versions** are `YY.MM.DD` or `YY.MM.DD.N`; release tags are the bare version. A published release
   (and the image's `latest` tag) reaches everyone who runs install.sh. Test with "Just build" first.
 - A release needs `install.sh` and `uninstall.sh`, and the image pushed for arm64 and amd64.
-- The container listens on 127.0.0.1 only: the page has no password and its terminal has sudo.
+- The container listens on 127.0.0.1 only: the page has no password and its terminal has sudo. It
+  runs with seccomp, AppArmor and /proc masking off for Flatpak's sandbox (the owner chose this); don't
+  loosen it further without asking.
 - Never delete people's data except in uninstall.sh after they type REMOVE; updates keep `kirki-home`.
 - `install.sh` and `uninstall.sh` must stay POSIX sh, with `main` called on the last line (truncation
   guard), and read answers from /dev/tty (they arrive through a pipe).
