@@ -48,8 +48,16 @@ Desktop and branding changes belong in kirki; bring them here by moving `webtop/
 - **127.0.0.1 only**: the page has no password, and its terminal has passwordless sudo.
 - **`/config`** is the account's home (user `abc`), in the named volume `kirki-home`: updates replace the
   container and keep it.
-- Docker Desktop runs Linux in a VM of its own with no GPU, so Plasma is drawn by the CPU (webtop's
-  `startwm_wayland.sh` turns KWin's compositing off on a new account) and the stream is encoded by the CPU.
+- Docker Desktop runs Linux in a VM of its own with no GPU, so Plasma is drawn by the CPU (llvmpipe, up
+  to 8 threads; webtop's `startwm_wayland.sh` turns KWin's compositing off on a new account) and the
+  stream is encoded by the CPU (x264). So the image cuts pixels and frames by default:
+  `SELKIES_USE_CSS_SCALING=true` (on Retina, the desktop is the window's size in points, stretched by
+  the browser: a quarter of the pixels of HiDPI), the striped H.264 encoder in the menu (only changed
+  stripes, one per core), and animations at twice KDE's speed (`AnimationDurationFactor=0.5` in
+  `/etc/xdg/kdeglobals`). Each can be changed in the page's menu or System Settings.
+- A real GPU would need a container runtime that passes one through on macOS (Podman's libkrun
+  machine offers Vulkan to containers through virtio-gpu Venus); KWin and Selkies would then need
+  OpenGL on top (Mesa's Zink). Not tried.
 
 ## Releases
 

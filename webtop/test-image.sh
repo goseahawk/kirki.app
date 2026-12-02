@@ -44,6 +44,10 @@ theme=$(as_abc kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPacka
 log "Global Theme default: $theme"
 [[ $theme == org.kirkus.splash ]] || fail "the default Global Theme is '$theme', not kirki's (org.kirkus.splash)"
 in_kirki test -x /usr/local/bin/kirk-set-theme || fail "kirki's theme script is missing"
+anim=$(as_abc kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 2>/dev/null)
+[[ $anim == 0.5 ]] || fail "animations aren't at kirki's faster speed (AnimationDurationFactor=$anim)"
+in_kirki sh -c 'tr "\0" "\n" < /proc/1/environ' | grep -q '^SELKIES_USE_CSS_SCALING=true$' ||
+  fail "the stream isn't set to draw at the window's size (SELKIES_USE_CSS_SCALING)"
 in_kirki sh -c 'fc-list | grep -q "DM Sans"' || fail "kirki's font (DM Sans) isn't installed"
 in_kirki sh -c 'command -v fastfetch && fastfetch --pipe -l none 2>&1 | head -12' || true
 

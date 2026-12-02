@@ -74,6 +74,9 @@ INSTALL_MODE=webtop
 INSTALL_ENGINE=container
 SOURCE=release $VERSION
 EOF2
+# Animations at twice the speed: half as many frames for the CPU to draw (System Settings >
+# General Behavior > Animation speed changes it per account)
+kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key AnimationDurationFactor 0.5
 /usr/local/bin/kirk-branding
 /usr/local/bin/kirk-install-fonts
 for d in hicolor kirkus kirkus-light; do

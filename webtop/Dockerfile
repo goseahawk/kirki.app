@@ -12,6 +12,13 @@ FROM ${BASE}
 ARG KIRK_VERSION=dev
 # the browser tab's title
 ENV TITLE=kirki
+# Speed: kirki is drawn and video-encoded by the CPU (Docker on a Mac has no GPU for it), so fewer
+# pixels is faster. On a Retina screen, draw at the window's size in points and let the browser
+# scale it up (4x fewer pixels than "HiDPI"; a little softer). It can be switched back in the
+# page's menu. Also offer the striped H.264 encoder, which only encodes the parts of the screen
+# that changed, on every core.
+ENV SELKIES_USE_CSS_SCALING=true \
+    SELKIES_ENCODER="h264enc,h264enc-striped,jpeg,h265enc,vp8enc,vp9enc,av1enc"
 
 COPY webtop/root/ /
 COPY kirki/overlay/installed /tmp/kirki-overlay

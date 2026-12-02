@@ -39,6 +39,23 @@ When it's done, kirki opens in your web browser.
 
 Only this Mac can open kirki: other computers on your network can't reach it.
 
+## If kirki feels slow
+
+kirki has no graphics card of its own in Docker on a Mac: your Mac's processor draws the desktop and
+turns it into a video stream for the browser. These help the most:
+
+- **Give Docker more of your Mac.** Docker Desktop → Settings → **Resources**: move **CPU limit** up
+  (as many as you can spare, up to 8 is used) and **Memory limit** to at least 4 GB, then Apply.
+- **A smaller window is faster.** kirki draws exactly the browser window's size, so a window that
+  isn't full screen on a big monitor has fewer pixels to draw.
+- **Use Chrome** if Safari feels slower: Chrome decodes the stream with less delay.
+- **In the page's menu** (at the edge of the screen): lower **Frames per second** to 30, or try the
+  **H.264 striped** encoder, which only sends the parts of the screen that change. On a Retina screen,
+  kirki draws at normal resolution and the browser scales it up; for sharper (but slower) text, turn
+  on HiDPI there.
+- **In kirki**, System Settings → General Behavior → **Animation speed**: kirki's animations are
+  already twice as fast as KDE's; slide it to **Instant** to turn them off.
+
 ## Updating
 
 Run the install command again. kirki's apps and system are replaced with the newest version; your
